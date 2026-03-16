@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html ng-app="gameApp">
+
+<head>
+<meta charset="UTF-8">
+<title>Trending Mobile Games SPA with Navbar Login/Register</title>
+
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+<style>
+body {
+  font-family: Arial;
+  margin: 0;
+  background: linear-gradient(120deg,#1e3c72,#2a5298);
+  color: white;
+}
+
+header {
+  background: #00000090;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header h1 {
+  font-size: 24px;
+  margin: 0;
+}
+
+.nav-btn {
+  background: #2196f3;
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 5px;
+  margin-left: 10px;
+  cursor: pointer;
+}
+
+.container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: auto;
+}
+
+.auth-box {
+  max-width: 350px;
+  background: rgba(255,255,255,0.1);
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.auth-box input {
+  width: 80%;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 5px;
+  border: none;
+}
+
+.auth-box button {
+  padding: 8px 15px;
+  border: none;
+  border-radius: 5px;
+  margin: 10px;
+  cursor: pointer;
+}
+
+.games-container {
+  margin-top: 20px;
+}
+
+.search input {
+  padding: 10px;
+  width: 250px;
+  border: none;
+  border-radius: 5px;
+  margin-bottom: 15px;
+}
+
+.filter button {
+  padding: 8px 15px;
+  border: none;
+  border-radius: 5px;
+  margin: 5px;
+  cursor: pointer;
+}
+
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 20px;
+}
+
+.card {
+  background: white;
+  color: black;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  transition: 0.3s;
+  padding: 10px;
+}
+
+.card:hover {
+  transform: scale(1.05);
+}
+
+.card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.like {
+  color: red;
+  font-weight: bold;
+}
+
+.details {
+  background: #ffffff20;
+  padding: 20px;
+  margin-top: 20px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.details img {
+  width: 300px;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+  margin-bottom: 15px;
+}
+
+footer {
+  text-align: center;
+  padding: 15px;
+  background: #00000080;
+  margin-top: 30px;
+}
+
+.reset {
+  background: #ff4d4d;
+  color: white;
+}
+</style>
+</head>
+
+<body ng-controller="gameController">
+
+<header>
+  <h1>🔥 Trending Mobile Games</h1>
+  <div>
+    <button class="nav-btn" ng-click="showLoginForm()">Login</button>
+    <button class="nav-btn" ng-click="showRegisterForm()">Register</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- LOGIN / REGISTRATION FORM -->
+  <div class="auth-box" ng-show="showAuthForm">
+    <div ng-show="authMode=='login'">
+      <h2>Login</h2>
+      <input type="text" ng-model="login.username" placeholder="Username">
+      <input type="password" ng-model="login.password" placeholder="Password">
+      <br>
+      <button ng-click="loginUser()">Login</button>
+      <p>Don't have an account? <a href="" ng-click="authMode='register'">Register</a></p>
+    </div>
+
+    <div ng-show="authMode=='register'">
+      <h2>Register</h2>
+      <input type="text" ng-model="register.username" placeholder="Username">
+      <input type="password" ng-model="register.password" placeholder="Password">
+      <br>
+      <button ng-click="registerUser()">Register</button>
+      <p>Already have an account? <a href="" ng-click="authMode='login'">Login</a></p>
+    </div>
+  </div>
+
+  <!-- GAMES SECTION -->
+  <div class="games-container">
+    <div class="search">
+      <input type="text" ng-model="searchGame" placeholder="Search games...">
+    </div>
+
+    <div class="filter">
+      <button ng-click="category=''">All</button>
+      <button ng-click="category='Battle Royale'">Battle Royale</button>
+      <button ng-click="category='Sandbox'">Sandbox</button>
+      <button ng-click="category='Arcade'">Arcade</button>
+      <button ng-click="category='Strategy'">Strategy</button>
+    </div>
+
+    <div class="games">
+      <div class="card" ng-repeat="game in games | filter:searchGame | filter:{type:category}">
+        <img ng-src="{{game.image}}">
+        <div class="card-content">
+          <h3>{{game.name}}</h3>
+          <p><b>Category:</b> {{game.type}}</p>
+          <p>{{game.desc}}</p>
+          <p class="like">❤️ Likes: {{game.likes}}</p>
+          <button ng-click="likeGame(game)">Like</button>
+          <button class="reset" ng-click="resetLike(game)">Reset</button>
+          <button ng-click="showDetails(game)">View Details</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="details" ng-if="selectedGame">
+      <h2>{{selectedGame.name}}</h2>
+      <img ng-src="{{selectedGame.image}}">
+      <p><b>Category:</b> {{selectedGame.type}}</p>
+      <p><b>Description:</b> {{selectedGame.desc}}</p>
+      <p><b>Popularity:</b> {{selectedGame.popularity}}</p>
+      <p><b>Likes:</b> {{selectedGame.likes}}</p>
+      <button ng-click="selectedGame=null">Close</button>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+© 2026 Viral Mobile Games SPA | AngularJS Demo
+</footer>
+
+<script>
+var app = angular.module("gameApp", []);
+
+app.controller("gameController", function($scope) {
+
+  $scope.showAuthForm = false;
+  $scope.authMode = 'login';
+  $scope.login = {};
+  $scope.register = {};
+
+  $scope.showLoginForm = function() {
+    $scope.showAuthForm = true;
+    $scope.authMode='login';
+  }
+
+  $scope.showRegisterForm = function() {
+    $scope.showAuthForm = true;
+    $scope.authMode='register';
+  }
+
+  $scope.registerUser = function() {
+    if($scope.register.username && $scope.register.password){
+      alert("Registration successful! Please login.");
+      $scope.authMode='login';
+      $scope.register = {};
+    } else {
+      alert("Enter username and password.");
+    }
+  }
+
+  $scope.loginUser = function() {
+    if($scope.login.username && $scope.login.password){
+      alert("Login successful!");
+      $scope.login = {};
+      $scope.showAuthForm = false;
+    } else {
+      alert("Enter username and password.");
+    }
+  }
+
+  // Game Section
+  $scope.category = "";
+  $scope.games = [
+    { name:"PUBG Mobile", type:"Battle Royale", likes:0, popularity:"Very Viral Worldwide",
+      desc:"Survive and fight with 100 players in intense battle royale gameplay.",
+      image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTq2O-GdmbRYzMLdhTX1shQ32kIoFNauXNr0g&s" },
+    { name:"Free Fire", type:"Battle Royale", likes:0, popularity:"Trending in Asia",
+      desc:"Fast paced survival shooter game with short matches.",
+      image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMLCRTYA0cA9ndSuGfQm5i_4-Yj3Fa3QNK-A&s" },
+    { name:"Minecraft", type:"Sandbox", likes:0, popularity:"One of the most played games",
+      desc:"Build, explore and survive in a block world.",
+      image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMSTyeaKmWcnAhc_WA1SRX09ubYqkLfPAKkg&s" },
+    { name:"Subway Surfers", type:"Arcade", likes:0, popularity:"Classic viral arcade game",
+      desc:"Run endlessly and escape the inspector.",
+      image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRqaiUofERu5Ih_zo_ya5K44KEzoCKROAylKw&s" },
+    { name:"Clash of Clans", type:"Strategy", likes:0, popularity:"Top strategy mobile game",
+      desc:"Build your village and attack enemy clans.",
+      image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTRZcMivCOyNGkXL-2cBm4Ou48uxMnOPTDag&s" },
+    { name:"Call of Duty Mobile", type:"Battle Royale", likes:0, popularity:"Highly competitive shooter",
+      desc:"Multiplayer shooter with battle royale mode.",
+      image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ6IrtTzXt3n7Z3qFWXUHdUX1uTO7f6xiq5ZQ&s" }
+  ];
+
+  $scope.likeGame = function(game) { game.likes++; }
+  $scope.resetLike = function(game) { game.likes = 0; }
+  $scope.showDetails = function(game) { $scope.selectedGame = game; }
+
+});
+</script>
+
+</body>
+</html>
